@@ -1,12 +1,14 @@
-// FOURFALL COURT — suit-wheel card duel (Node 22, standard library only).
+// FOURFALL COURT — 24-card suit-wheel duel (Node 22, standard library only).
 // The playable game is game/index.html (static, offline, keyboard + mouse):
 // four suits chase each other in a counter wheel (Ember burns Thorn, Thorn
 // snares Gale, Gale scatters Tide, Tide douses Ember), five telegraphed
-// rivals guard five courts, counter-suit hits deal +3, playing suits in
-// wheel order builds a combo chain, and between courts the player drafts
-// one of three cards and claims a relic. Title screen, duel table with both
-// hands' stakes visible (rival portrait/HP/intent, player HP/shield/energy,
-// readable card cost/suit/value), victory + draft screen, defeat screen.
+// rivals guard five courts with an exact intent queue (next four moves
+// shown), counter-suit hits deal +3, playing suits in wheel order builds a
+// chain combo (+2 per link), and between courts the player drafts one of
+// three cards and claims one of five relics. Title screen with feature
+// chips, dense duel table (rival portrait/HP/intent queue/rival hand, counter
+// wheel, chain meter, duel log, player HP/shield/energy, readable card
+// cost/suit/value, labelled relics), victory + draft screen, defeat screen.
 // This program copies game/ and screenshots/ to /output and writes the
 // dossier the judge reads, using the vendored make.fun library unchanged.
 import { cpSync, existsSync, mkdirSync, writeFileSync } from 'node:fs';

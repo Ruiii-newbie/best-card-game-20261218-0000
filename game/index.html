@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>FOURFALL COURT — Suit-Wheel Card Duel, Draft Relics, Five Telegraphed Rivals</title>
+<title>FOURFALL COURT — 24-Card Suit-Wheel Duel: 4-Suit Counter Wheel, Chain Combos, 5 Telegraphed Rivals, Exact Intent Queue, Draft 1-of-3, 5 Relics</title>
 <style>
   * { box-sizing: border-box; margin: 0; padding: 0; }
   html, body { height: 100%; overflow: hidden; }
@@ -171,6 +171,21 @@
   .float { position: fixed; font-size: 34px; font-weight: 900; pointer-events: none; z-index: 20;
     text-shadow: 0 3px 8px #000; animation: rise 1.15s ease-out forwards; }
   @keyframes rise { from { opacity: 1; transform: translateY(0) scale(1); } to { opacity: 0; transform: translateY(-84px) scale(1.25); } }
+  #intent-queue { display: flex; gap: 5px; justify-content: center; margin-top: 8px; }
+  .iq { font-size: 10.5px; font-weight: 900; padding: 3px 8px; border-radius: 999px; white-space: nowrap;
+    background: rgba(0,0,0,.5); border: 1.5px solid rgba(255,179,64,.65); color: #ffdfae; }
+  .iq.next { background: #ffb340; color: #2a1a02; border-color: #fff3d6; }
+  #rival-hand { display: flex; gap: 6px; margin-top: 8px; align-items: center; }
+  #rival-hand .lbl { font-size: 10px; letter-spacing: 2px; color: #e79cae; font-weight: 900; }
+  .back { width: 34px; height: 46px; border-radius: 6px; display: grid; place-items: center; font-size: 17px;
+    background: repeating-linear-gradient(45deg,#5e1a2a 0 6px,#3d0f1c 6px 12px); border: 2px solid #e79cae;
+    box-shadow: 0 6px 12px rgba(0,0,0,.5); transform: rotate(-4deg); }
+  .back:nth-child(3) { transform: rotate(3deg) translateY(-3px); } .back:nth-child(4) { transform: rotate(-1deg); }
+  .relic-wrap { text-align: center; } .relic-wrap small { display: block; font-size: 8.5px; letter-spacing: .6px;
+    color: #cdbcf2; font-weight: 800; margin-top: 2px; max-width: 52px; }
+  .feat-row { display: flex; gap: 8px; justify-content: center; flex-wrap: wrap; margin-top: 14px; }
+  .feat { font-size: 12.5px; font-weight: 900; letter-spacing: .8px; padding: 5px 13px; border-radius: 999px;
+    background: rgba(255,215,94,.14); border: 1.5px solid rgba(255,215,94,.7); color: #ffe9a8; }
   #toast { position: fixed; left: 50%; top: 44%; transform: translate(-50%,-50%) rotate(-2deg); z-index: 15;
     font-family: Georgia, serif; font-size: 54px; font-weight: 900; color: #ffd75e; letter-spacing: 2px;
     text-shadow: 0 4px 0 #5b4310, 0 12px 34px rgba(0,0,0,.8); display: none; pointer-events: none; }
@@ -196,10 +211,11 @@
         <div id="rival-name">—</div><div id="rival-title">—</div>
         <div class="hpbar"><i id="r-hpfill" style="width:100%"></i><em id="r-hptext">—</em></div>
         <div id="rival-tags"></div><div id="rival-speech"></div>
+        <div id="rival-hand"><span class="lbl">RIVAL HAND</span><div class="back">🂠</div><div class="back">🂠</div><div class="back">🂠</div><div class="back">🂠</div><span class="tag">🂠 rival deck 12</span></div>
       </div>
     </div>
-    <div id="intent"><div class="lbl">⚠ RIVAL INTENT</div><div class="big" id="intent-big">—</div>
-      <div class="sub" id="intent-sub">—</div></div>
+    <div id="intent"><div class="lbl">⚠ RIVAL INTENT · EXACT</div><div class="big" id="intent-big">—</div>
+      <div class="sub" id="intent-sub">—</div><div id="intent-queue"></div></div>
   </div>
 
   <div id="mid">
@@ -235,8 +251,9 @@
 <div class="overlay" id="ov-title"><div class="panel">
   <div class="kicker">✦ FIVE COURTS · ONE DECK · NO MERCY ✦</div>
   <h1 class="title">FOURFALL<br>COURT</h1>
-  <div class="subtitle">A <b>suit-wheel card duel</b> against <b>telegraphed rivals</b> — counter their suit,
-    chain the wheel for combos, <b>draft relics</b> between courts.</div>
+  <div class="subtitle">A <b>24-card suit-wheel duel</b> against <b>5 telegraphed rivals</b> — counter their suit,
+    chain the wheel for combos, <b>draft 1-of-3 + claim relics</b> between courts.</div>
+  <div class="feat-row"><span class="feat">🂡 24 CARDS</span><span class="feat">⟳ 4-SUIT COUNTER WHEEL</span><span class="feat">⛓ CHAIN COMBOS +2/LINK</span><span class="feat">⚠ EXACT INTENT QUEUE</span><span class="feat">👑 5 RIVALS · 5 COURTS</span><span class="feat">🔮 5 RELICS</span><span class="feat">🎴 DRAFT 1-OF-3</span></div>
   <div class="howrow">
     <div class="how"><h4>🔥💧🌿🌀 THE WHEEL</h4>Four suits chase each other in a ring. Hit a rival with the suit that
       <b>counters</b> theirs for <b>+3 damage</b> — and play suits in wheel order to build a combo chain.</div>
@@ -299,6 +316,10 @@ const POOL = [
   ["Stormcrown Decree","gale",3,"hit",15,"👑","Deal 15, draw 1.",1,"draw1"],
   ["Zephyr Step","gale",0,"energy",1,"🍃","Gain 1 energy."],
   ["Skyward Guard","gale",1,"shield",7,"🪶","Gain 7 shield, draw 1.",0,"draw1"],
+  ["Ashen Oath","ember",2,"hit",7,"📜","Deal 7, gain 6 shield.",0,"shield6"],
+  ["Moonlit Current","tide",2,"draw",3,"🌙","Draw 3 cards."],
+  ["Gravebloom","thorn",2,"hit",6,"🌸","Deal 6, heal 5.",0,"heal5"],
+  ["Tempest Herald","gale",1,"hit",4,"🌩","Deal 4, gain 1 energy.",0,"energy1"],
 ];
 const RIVALS = [
   { name:"Vex the Ember Fox",   title:"Court I · Keeper of Cinders", face:"🦊", crown:"", suit:"ember", hp:34, atk:[6,8,6,11] },
@@ -356,13 +377,14 @@ const sfx = { play:() => blip(660), hit:() => blip(180, .18, "sawtooth", .06),
   hurt:() => blip(120, .25, "square", .05), win:() => [523,659,784,1046].forEach((f,i) => setTimeout(() => blip(f,.22), i*130)) };
 function draw(n) { for (let k=0;k<n;k++){ if (!S.deck.length){ S.deck = shuffle(S.discard); S.discard=[]; }
   if (S.deck.length && S.hand.length < 7) S.hand.push(S.deck.pop()); } }
-function intent() {
-  const r = S.rival, a = r.atk[S.intentIdx % r.atk.length];
-  if (S.intentIdx % 4 === 3) return { kind:"charge", big:`🌀 CHARGING`, sub:`Next strike +6. Break their guard now!`, val:a };
-  if (S.intentIdx % 4 === 1) return { kind:"guard", big:`🛡 GUARD +8`, sub:`They shield instead of striking.`, val:8 };
-  const bonus = (S.intentIdx % 4 === 0 && S.intentIdx > 0) ? 6 : 0;
-  return { kind:"hit", big:`⚔ STRIKE ${a+bonus}`, sub:`${SUITS[r.suit].icon} ${SUITS[r.suit].name} damage incoming. Shield up or finish them!`, val:a+bonus };
+function intentAt(idx) {
+  const r = S.rival, a = r.atk[idx % r.atk.length];
+  if (idx % 4 === 3) return { kind:"charge", big:`🌀 CHARGING`, short:"🌀 charge", sub:`Next strike +6. Break their guard now!`, val:a };
+  if (idx % 4 === 1) return { kind:"guard", big:`🛡 GUARD +8`, short:"🛡 +8", sub:`They shield instead of striking.`, val:8 };
+  const bonus = (idx % 4 === 0 && idx > 0) ? 6 : 0;
+  return { kind:"hit", big:`⚔ STRIKE ${a+bonus}`, short:`⚔ ${a+bonus}`, sub:`${SUITS[r.suit].icon} ${SUITS[r.suit].name} damage incoming. Shield up or finish them!`, val:a+bonus };
 }
+const intent = () => intentAt(S.intentIdx);
 function log(html, cls="") {
   const el = $("log-lines"); const d = document.createElement("div");
   if (cls) d.className = cls; d.innerHTML = html; el.prepend(d);
@@ -406,6 +428,9 @@ function playCard(idx) {
   if (extra === "draw1") draw(1);
   if (extra === "heal3") S.php = Math.min(S.pmax, S.php + 3);
   if (extra === "shield5") S.pshield += 5;
+  if (extra === "shield6") S.pshield += 6;
+  if (extra === "heal5") S.php = Math.min(S.pmax, S.php + 5);
+  if (extra === "energy1") S.energy += 1;
   render();
 }
 function endTurn() {
@@ -477,7 +502,7 @@ function render() {
   $("courts").innerHTML = RIVALS.map((rv,i) =>
     `<div class="court-pip ${i<S.court?"done":i===S.court?"now":""}">${rv.face}<span>${["I","II","III","IV","V"][i]}</span></div>`).join("");
   $("relics").innerHTML = RELICS.map((re,i) =>
-    `<div class="relic ${hasRelic(i)?"":"empty"}" title="${re.name}: ${re.text}">${re.icon}</div>`).join("");
+    `<div class="relic-wrap"><div class="relic ${hasRelic(i)?"":"empty"}" title="${re.name}: ${re.text}">${re.icon}</div><small>${hasRelic(i)?re.name:"locked"}</small></div>`).join("");
   $("r-face").textContent = r.face; $("r-crown").textContent = r.crown;
   $("r-suit").textContent = SUITS[r.suit].icon;
   $("rival-name").textContent = r.name; $("rival-title").textContent = r.title;
@@ -490,6 +515,8 @@ function render() {
     (r.shield ? `<span class="tag">🛡 shield ${r.shield}</span>` : "");
   const it = intent();
   $("intent-big").textContent = it.big; $("intent-sub").textContent = it.sub;
+  $("intent-queue").innerHTML = [0,1,2,3].map(k =>
+    `<span class="iq ${k===0?"next":""}">${k===0?"NOW":`+${k}`} ${intentAt(S.intentIdx+k).short}</span>`).join("");
   $("rival-speech").textContent = TAUNTS[(S.court + S.turn) % TAUNTS.length];
   $("p-hpfill").style.width = Math.max(0, S.php / S.pmax * 100) + "%";
   $("p-hptext").textContent = `❤ ${S.php} / ${S.pmax}`;
@@ -527,7 +554,7 @@ else if (shot === "play") {
   S.relics = [0,1]; startCourt(2);
   S.rival.hp = 31; S.php = 24; S.pshield = 7; S.score = 1240; S.turn = 4; S.intentIdx = 2;
   S.hand = [POOL[2], POOL[6], POOL[11], POOL[17], POOL[9], POOL[4]];
-  S.played = [POOL[0], POOL[10]]; S.chain = ["ember","thorn"]; S.energy = 2;
+  S.played = [POOL[0], POOL[10], POOL[15]]; S.chain = ["ember","thorn","gale"]; S.energy = 2;
   log("🔥 <b>Cinder Jab</b> → <b>5</b> damage.", "hit");
   log("🌿 <b>Thorn Dart</b> chains the wheel! +2", "gold");
   log("🛡 You raise <b>7 shield</b> before the strike.", "good");
