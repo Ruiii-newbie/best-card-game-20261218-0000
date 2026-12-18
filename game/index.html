@@ -1,0 +1,546 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>FOURFALL COURT — Suit-Wheel Card Duel, Draft Relics, Five Telegraphed Rivals</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { height: 100%; overflow: hidden; }
+  body {
+    font-family: "Trebuchet MS", "Segoe UI", Verdana, sans-serif; color: #f4ead2;
+    background:
+      radial-gradient(1100px 520px at 50% -8%, #3d5a4c 0%, transparent 60%),
+      radial-gradient(900px 700px at 50% 118%, #17352c 0%, transparent 55%),
+      linear-gradient(160deg, #10251f 0%, #0b1a16 55%, #07120f 100%);
+  }
+  #felt { position: fixed; inset: 0; background:
+      repeating-linear-gradient(45deg, rgba(255,255,255,.014) 0 3px, transparent 3px 7px),
+      radial-gradient(ellipse 62% 46% at 50% 52%, rgba(64,140,105,.34), rgba(10,30,24,.12) 70%, transparent 78%);
+    pointer-events: none; }
+  #ring { position: fixed; left: 50%; top: 52%; width: 760px; height: 470px; transform: translate(-50%,-50%);
+    border: 3px solid rgba(216,178,90,.34); border-radius: 50%; pointer-events: none;
+    box-shadow: inset 0 0 90px rgba(0,0,0,.45), 0 0 0 10px rgba(216,178,90,.05); }
+  #app { position: relative; height: 100%; display: flex; flex-direction: column; padding: 10px 18px 8px; }
+  /* ---------- top bar ---------- */
+  #topbar { display: flex; align-items: center; gap: 14px; height: 46px; }
+  #logo { font-family: Georgia, "Times New Roman", serif; font-weight: 900; letter-spacing: 2px; font-size: 21px; color: #f0d48a;
+    text-shadow: 0 2px 0 #5b4310, 0 4px 14px rgba(0,0,0,.6); white-space: nowrap; }
+  #logo small { display: block; font-size: 9px; letter-spacing: 3.4px; color: #b9d8c6; font-family: inherit; }
+  .pill { background: rgba(6,20,16,.72); border: 1.5px solid rgba(216,178,90,.5); border-radius: 999px;
+    padding: 5px 13px; font-size: 13px; font-weight: 700; white-space: nowrap; }
+  .pill b { color: #f0d48a; font-size: 15px; }
+  #courts { display: flex; gap: 6px; align-items: center; }
+  .court-pip { width: 34px; height: 34px; border-radius: 50%; border: 2px solid rgba(216,178,90,.55);
+    display: grid; place-items: center; font-size: 16px; background: rgba(6,20,16,.7); color: #9db8a9; position: relative; }
+  .court-pip.done { background: linear-gradient(160deg,#8a6a1f,#5b4310); color: #ffe9a8; }
+  .court-pip.now { border-color: #ffd75e; color: #fff; box-shadow: 0 0 14px rgba(255,215,94,.75); transform: scale(1.14); }
+  .court-pip span { position: absolute; bottom: -13px; font-size: 8px; letter-spacing: 1px; color: #b9d8c6; }
+  #relics { margin-left: auto; display: flex; gap: 7px; }
+  .relic { width: 38px; height: 38px; border-radius: 10px; display: grid; place-items: center; font-size: 20px;
+    background: linear-gradient(160deg, #2c2140, #171126); border: 1.5px solid #9a7fd4; box-shadow: 0 3px 10px rgba(0,0,0,.5); }
+  .relic.empty { opacity: .32; border-style: dashed; }
+  /* ---------- rival ---------- */
+  #rival-zone { display: flex; justify-content: center; gap: 18px; align-items: stretch; margin-top: 14px; }
+  #rival { display: flex; gap: 16px; background: linear-gradient(165deg, rgba(46,16,24,.92), rgba(18,8,14,.94));
+    border: 2px solid #b04a5e; border-radius: 18px; padding: 12px 20px 12px 14px; min-width: 560px;
+    box-shadow: 0 14px 34px rgba(0,0,0,.55), inset 0 1px 0 rgba(255,255,255,.14); }
+  #portrait { width: 104px; height: 118px; border-radius: 14px; position: relative; overflow: hidden; flex: none;
+    border: 2px solid rgba(240,212,138,.7); background: radial-gradient(circle at 50% 30%, #6d2436, #240a12 78%); }
+  #portrait .face { position: absolute; inset: 0; display: grid; place-items: center; font-size: 62px;
+    filter: drop-shadow(0 6px 8px rgba(0,0,0,.7)); }
+  #portrait .crown { position: absolute; top: 2px; left: 0; right: 0; text-align: center; font-size: 24px; }
+  #portrait .suit-badge { position: absolute; bottom: 4px; right: 5px; font-size: 19px; background: rgba(0,0,0,.55);
+    border-radius: 50%; width: 30px; height: 30px; display: grid; place-items: center; }
+  #rival-info { flex: 1; }
+  #rival-name { font-family: Georgia, serif; font-size: 25px; font-weight: 900; letter-spacing: .6px; color: #ffd9de; }
+  #rival-title { font-size: 12px; letter-spacing: 2.2px; color: #e79cae; text-transform: uppercase; margin-bottom: 7px; }
+  .hpbar { height: 19px; border-radius: 999px; background: rgba(0,0,0,.62); border: 1.5px solid rgba(255,255,255,.28);
+    overflow: hidden; position: relative; }
+  .hpbar i { display: block; height: 100%; border-radius: 999px; transition: width .45s;
+    background: linear-gradient(90deg, #c22f47, #f0647c 60%, #ff9aab); }
+  .hpbar em { position: absolute; inset: 0; display: grid; place-items: center; font-style: normal;
+    font-weight: 900; font-size: 13px; text-shadow: 0 1px 3px #000; }
+  #rival-tags { display: flex; gap: 8px; margin-top: 8px; }
+  .tag { font-size: 12px; font-weight: 800; padding: 3px 10px; border-radius: 999px; background: rgba(255,255,255,.1);
+    border: 1px solid rgba(255,255,255,.3); }
+  .tag.weak { background: rgba(255,215,94,.18); border-color: #ffd75e; color: #ffe9a8; }
+  #intent { width: 196px; border-radius: 18px; padding: 11px 14px; text-align: center;
+    background: linear-gradient(165deg, #4a2c07, #241503); border: 2.5px solid #ffb340;
+    box-shadow: 0 0 22px rgba(255,179,64,.4), 0 14px 30px rgba(0,0,0,.5); }
+  #intent .lbl { font-size: 10px; letter-spacing: 3px; color: #ffcf87; font-weight: 900; }
+  #intent .big { font-size: 27px; font-weight: 900; color: #fff3d6; line-height: 1.12; margin: 3px 0; }
+  #intent .sub { font-size: 12px; color: #ffdfae; line-height: 1.35; }
+  /* ---------- middle lane ---------- */
+  #mid { flex: 1; display: flex; align-items: center; justify-content: space-between; gap: 14px; min-height: 0; padding: 4px 2px; }
+  #wheel { width: 196px; flex: none; background: rgba(6,20,16,.66); border: 1.5px solid rgba(216,178,90,.45);
+    border-radius: 16px; padding: 9px 10px 7px; text-align: center; }
+  #wheel h3 { font-size: 10px; letter-spacing: 2.6px; color: #f0d48a; margin-bottom: 5px; }
+  #wheel .grid { display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: 1px; font-size: 12px; font-weight: 800; }
+  #wheel .arr { color: #ffd75e; font-size: 15px; }
+  #wheel .note { font-size: 10.5px; color: #b9d8c6; margin-top: 5px; line-height: 1.35; }
+  .suit-ember { color: #ff9a5c; } .suit-tide { color: #5cc8ff; } .suit-thorn { color: #8fe388; } .suit-gale { color: #d8b4ff; }
+  #lane { flex: 1; text-align: center; }
+  #combo { display: inline-block; background: rgba(6,20,16,.7); border: 1.5px solid rgba(255,215,94,.55);
+    border-radius: 14px; padding: 7px 20px 8px; }
+  #combo .lbl { font-size: 10px; letter-spacing: 3px; color: #ffcf87; font-weight: 900; }
+  #combo .chain { font-size: 24px; font-weight: 900; letter-spacing: 3px; min-height: 30px; }
+  #combo .bonus { font-size: 12px; color: #ffe9a8; font-weight: 700; }
+  #played { display: flex; justify-content: center; gap: 10px; margin-top: 9px; min-height: 62px; }
+  .mini { width: 52px; height: 62px; border-radius: 8px; display: grid; place-items: center; font-size: 24px; font-weight: 900;
+    background: linear-gradient(165deg, #fdf6df, #e8d9ae); color: #33270e; border: 2px solid #b89a4e;
+    box-shadow: 0 8px 16px rgba(0,0,0,.5); transform: rotate(-3deg); }
+  .mini:nth-child(2) { transform: rotate(2deg) translateY(-4px); } .mini:nth-child(3) { transform: rotate(-1deg); }
+  #log { width: 252px; flex: none; align-self: stretch; background: rgba(5,16,13,.72); border: 1.5px solid rgba(185,216,198,.3);
+    border-radius: 16px; padding: 10px 13px; font-size: 12.5px; line-height: 1.5; overflow: hidden; }
+  #log h3 { font-size: 10px; letter-spacing: 2.6px; color: #b9d8c6; margin-bottom: 5px; }
+  #log .hit { color: #ffd9de; } #log .good { color: #b7f0c2; } #log .gold { color: #ffe9a8; }
+  /* ---------- player + hand ---------- */
+  #playerbar { display: flex; align-items: center; gap: 14px; justify-content: center; }
+  #hero { display: flex; align-items: center; gap: 13px; background: linear-gradient(165deg, rgba(14,44,54,.94), rgba(7,22,30,.95));
+    border: 2px solid #4fa8c9; border-radius: 16px; padding: 8px 18px 8px 12px; box-shadow: 0 12px 28px rgba(0,0,0,.5); }
+  #hero .face { font-size: 40px; }
+  #hero-name { font-family: Georgia, serif; font-weight: 900; font-size: 18px; color: #d8f2ff; }
+  #hero .hpbar { width: 240px; } #hero .hpbar i { background: linear-gradient(90deg,#1e9e6a,#4fe0a0 60%,#a5ffd2); }
+  #energy { display: flex; gap: 5px; align-items: center; }
+  .orb { width: 27px; height: 27px; border-radius: 50%; display: grid; place-items: center; font-size: 14px; font-weight: 900;
+    background: radial-gradient(circle at 35% 30%, #fff3b0, #ffb340 55%, #b96a00); color: #4a2c07;
+    box-shadow: 0 0 12px rgba(255,179,64,.8); border: 2px solid #ffe9a8; }
+  .orb.spent { background: #26332e; color: #5d7268; box-shadow: none; border-color: #3d5148; }
+  #endturn { font: inherit; font-size: 18px; font-weight: 900; letter-spacing: 1px; cursor: pointer; color: #2a1a02;
+    background: linear-gradient(180deg, #ffe9a8, #ffb340); border: 2.5px solid #fff3d6; border-radius: 14px;
+    padding: 13px 26px; box-shadow: 0 8px 22px rgba(255,179,64,.45); }
+  #endturn:hover { filter: brightness(1.08); } #endturn:active { transform: translateY(2px); }
+  #hand { display: flex; justify-content: center; gap: 13px; padding: 10px 0 4px; }
+  .card { width: 168px; height: 228px; border-radius: 15px; position: relative; cursor: pointer; flex: none;
+    background: linear-gradient(168deg, #fdf8e7 0%, #f3e5bd 55%, #e2cd93 100%); color: #33270e;
+    border: 3px solid #b89a4e; box-shadow: 0 16px 30px rgba(0,0,0,.55), inset 0 0 0 3px rgba(255,255,255,.55);
+    transition: transform .16s, box-shadow .16s; padding: 9px 11px; text-align: left; font: inherit; }
+  .card:hover:not(:disabled) { transform: translateY(-17px) rotate(-1deg); box-shadow: 0 26px 40px rgba(0,0,0,.6), 0 0 22px rgba(255,215,94,.55); }
+  .card:disabled { filter: grayscale(.75) brightness(.72); cursor: not-allowed; }
+  .card.rare { border-color: #9a7fd4; box-shadow: 0 16px 30px rgba(0,0,0,.55), 0 0 18px rgba(154,127,212,.65); }
+  .card.counter { border-color: #ffd75e; box-shadow: 0 16px 30px rgba(0,0,0,.55), 0 0 24px rgba(255,215,94,.9); }
+  .card .cost { position: absolute; top: -11px; left: -11px; width: 38px; height: 38px; border-radius: 50%;
+    display: grid; place-items: center; font-size: 19px; font-weight: 900; color: #fff;
+    background: radial-gradient(circle at 35% 30%, #7cc7ff, #1668b4 65%, #0b3d6e); border: 2.5px solid #eaf6ff;
+    box-shadow: 0 5px 12px rgba(0,0,0,.5); z-index: 2; }
+  .card .key { position: absolute; top: 7px; right: 9px; font-size: 10px; font-weight: 900; color: #8a743f;
+    border: 1.5px solid #c9ae6b; border-radius: 5px; padding: 1px 6px; background: rgba(255,255,255,.5); }
+  .card .art { height: 84px; border-radius: 10px; display: grid; place-items: center; font-size: 54px; margin-top: 9px;
+    border: 2px solid rgba(51,39,14,.35); text-shadow: 0 4px 10px rgba(0,0,0,.45); }
+  .art-ember { background: radial-gradient(circle at 50% 78%, #ffb340, #c2451e 58%, #571a08); }
+  .art-tide { background: radial-gradient(circle at 50% 20%, #aee6ff, #1e7fc2 58%, #0a3357); }
+  .art-thorn { background: radial-gradient(circle at 50% 24%, #d6ffb0, #3d9e4d 58%, #123d1c); }
+  .art-gale { background: radial-gradient(circle at 50% 24%, #f0dcff, #8a5cd6 58%, #33125e); }
+  .card .cname { font-family: Georgia, serif; font-weight: 900; font-size: 16.5px; line-height: 1.12; margin-top: 7px; min-height: 37px; }
+  .card .ctype { font-size: 10px; font-weight: 900; letter-spacing: 1.8px; text-transform: uppercase; }
+  .card .ctext { font-size: 12.5px; line-height: 1.32; margin-top: 3px; color: #4d3d1c; }
+  .card .cval { position: absolute; bottom: 7px; right: 11px; font-size: 27px; font-weight: 900; }
+  .card .counter-flag { position: absolute; top: 96px; right: -7px; background: #ffd75e; color: #4a2c07; font-size: 10px;
+    font-weight: 900; letter-spacing: 1px; padding: 2px 8px; border-radius: 999px; transform: rotate(4deg);
+    box-shadow: 0 4px 10px rgba(0,0,0,.4); }
+  /* ---------- overlays ---------- */
+  .overlay { position: fixed; inset: 0; display: none; place-items: center; z-index: 9;
+    background: radial-gradient(ellipse at 50% 42%, rgba(8,26,20,.55), rgba(3,10,8,.9) 78%); }
+  .overlay.show { display: grid; }
+  .panel { text-align: center; max-width: 1060px; padding: 26px 40px; }
+  .kicker { font-size: 13px; letter-spacing: 6px; color: #ffcf87; font-weight: 900; }
+  h1.title { font-family: Georgia, serif; font-size: 96px; font-weight: 900; letter-spacing: 3px; line-height: .98;
+    background: linear-gradient(180deg, #fff6d8, #f0d48a 45%, #b8860b 80%, #ffe9a8);
+    -webkit-background-clip: text; background-clip: text; color: transparent;
+    filter: drop-shadow(0 5px 0 rgba(60,40,0,.85)) drop-shadow(0 14px 30px rgba(0,0,0,.7)); }
+  .subtitle { font-size: 19px; color: #d9ecdf; margin-top: 8px; font-weight: 700; }
+  #rival-speech { font-style: italic; color: #ffc9d2; font-size: 13.5px; margin-top: 6px; }
+  @keyframes shake { 0%,100%{transform:translateX(0)} 25%{transform:translateX(-7px)} 75%{transform:translateX(7px)} }
+  .shaking { animation: shake .32s ease-in-out 2; }
+  .subtitle b { color: #ffd75e; }
+  .howrow { display: flex; gap: 14px; justify-content: center; margin: 22px 0 6px; }
+  .how { width: 300px; background: rgba(6,20,16,.82); border: 1.5px solid rgba(216,178,90,.55); border-radius: 16px;
+    padding: 14px 16px; text-align: left; font-size: 14px; line-height: 1.45; }
+  .how h4 { color: #f0d48a; font-size: 15px; letter-spacing: 1px; margin-bottom: 5px; }
+  .bigbtn { font: inherit; font-size: 24px; font-weight: 900; letter-spacing: 1.5px; cursor: pointer; color: #2a1a02;
+    background: linear-gradient(180deg, #ffe9a8, #ffb340); border: 3px solid #fff3d6; border-radius: 16px;
+    padding: 15px 52px; margin-top: 20px; box-shadow: 0 12px 34px rgba(255,179,64,.5); }
+  .bigbtn:hover { filter: brightness(1.09); }
+  .rival-line { display: flex; gap: 12px; justify-content: center; margin-top: 20px; }
+  .rival-chip { background: rgba(30,10,16,.85); border: 1.5px solid #b04a5e; border-radius: 14px; padding: 9px 15px;
+    font-size: 13px; font-weight: 800; color: #ffd9de; }
+  .rival-chip .f { font-size: 26px; display: block; }
+  #draft { display: flex; gap: 16px; justify-content: center; margin-top: 18px; }
+  .score-line { font-size: 21px; font-weight: 800; color: #ffe9a8; margin-top: 10px; line-height: 1.6; }
+  .float { position: fixed; font-size: 34px; font-weight: 900; pointer-events: none; z-index: 20;
+    text-shadow: 0 3px 8px #000; animation: rise 1.15s ease-out forwards; }
+  @keyframes rise { from { opacity: 1; transform: translateY(0) scale(1); } to { opacity: 0; transform: translateY(-84px) scale(1.25); } }
+  #toast { position: fixed; left: 50%; top: 44%; transform: translate(-50%,-50%) rotate(-2deg); z-index: 15;
+    font-family: Georgia, serif; font-size: 54px; font-weight: 900; color: #ffd75e; letter-spacing: 2px;
+    text-shadow: 0 4px 0 #5b4310, 0 12px 34px rgba(0,0,0,.8); display: none; pointer-events: none; }
+</style>
+</head>
+<body>
+<div id="felt"></div><div id="ring"></div>
+<div id="app">
+  <div id="topbar">
+    <div id="logo">FOURFALL COURT<small>SUIT-WHEEL CARD DUEL</small></div>
+    <div id="courts"></div>
+    <div class="pill">SCORE <b id="score">0</b></div>
+    <div class="pill">🂠 DECK <b id="deck-n">0</b> · DISCARD <b id="disc-n">0</b></div>
+    <div class="pill">TURN <b id="turn-n">1</b></div>
+    <div id="relics"></div>
+  </div>
+
+  <div id="rival-zone">
+    <div id="rival">
+      <div id="portrait"><div class="crown" id="r-crown">👑</div><div class="face" id="r-face">🦊</div>
+        <div class="suit-badge" id="r-suit">🔥</div></div>
+      <div id="rival-info">
+        <div id="rival-name">—</div><div id="rival-title">—</div>
+        <div class="hpbar"><i id="r-hpfill" style="width:100%"></i><em id="r-hptext">—</em></div>
+        <div id="rival-tags"></div><div id="rival-speech"></div>
+      </div>
+    </div>
+    <div id="intent"><div class="lbl">⚠ RIVAL INTENT</div><div class="big" id="intent-big">—</div>
+      <div class="sub" id="intent-sub">—</div></div>
+  </div>
+
+  <div id="mid">
+    <div id="wheel"><h3>◈ COUNTER WHEEL ◈</h3>
+      <div class="grid">
+        <div></div><div class="suit-ember">🔥 EMBER</div><div></div>
+        <div class="suit-gale">🌀 GALE</div><div class="arr">⟳</div><div class="suit-thorn">🌿 THORN</div>
+        <div></div><div class="suit-tide">💧 TIDE</div><div></div>
+      </div>
+      <div class="note">Ember burns Thorn · Thorn snares Gale<br>Gale scatters Tide · Tide douses Ember<br><b style="color:#ffd75e">Counter suit = +3 damage. Chain the wheel = combo!</b></div>
+    </div>
+    <div id="lane">
+      <div id="combo"><div class="lbl">WHEEL CHAIN COMBO</div><div class="chain" id="chain">— play a card —</div>
+        <div class="bonus" id="chain-bonus">follow the wheel for +2 per link</div></div>
+      <div id="played"></div>
+    </div>
+    <div id="log"><h3>📜 DUEL LOG</h3><div id="log-lines"></div></div>
+  </div>
+
+  <div id="playerbar">
+    <div id="hero"><div class="face">🧙</div>
+      <div><div id="hero-name">You — the Court Challenger</div>
+        <div class="hpbar"><i id="p-hpfill" style="width:100%"></i><em id="p-hptext">—</em></div></div>
+      <div class="tag" id="p-shield">🛡 0</div>
+    </div>
+    <div id="energy"></div>
+    <button id="endturn">END TURN ⏭<br><small style="font-size:11px">key E</small></button>
+  </div>
+  <div id="hand"></div>
+</div>
+<div id="toast"></div>
+
+<div class="overlay" id="ov-title"><div class="panel">
+  <div class="kicker">✦ FIVE COURTS · ONE DECK · NO MERCY ✦</div>
+  <h1 class="title">FOURFALL<br>COURT</h1>
+  <div class="subtitle">A <b>suit-wheel card duel</b> against <b>telegraphed rivals</b> — counter their suit,
+    chain the wheel for combos, <b>draft relics</b> between courts.</div>
+  <div class="howrow">
+    <div class="how"><h4>🔥💧🌿🌀 THE WHEEL</h4>Four suits chase each other in a ring. Hit a rival with the suit that
+      <b>counters</b> theirs for <b>+3 damage</b> — and play suits in wheel order to build a combo chain.</div>
+    <div class="how"><h4>⚠ READ THE INTENT</h4>Every rival telegraphs their next move: a heavy strike, a guard,
+      a charge. Spend energy on damage, shield, healing or draw — then end your turn and take the hit.</div>
+    <div class="how"><h4>👑 CLIMB FIVE COURTS</h4>Beat a courtier, draft 1 of 3 cards and claim a relic.
+      The fifth court holds the <b>Fourfall Monarch</b>. Fall, and the court keeps your deck.</div>
+  </div>
+  <div class="rival-line" id="rival-line"></div>
+  <button class="bigbtn" id="start-btn">⚔ ENTER THE COURT</button>
+  <div style="margin-top:10px;font-size:13px;color:#b9d8c6">Mouse or keys 1–6 to play a card · E ends turn</div>
+</div></div>
+
+<div class="overlay" id="ov-win"><div class="panel">
+  <div class="kicker" id="win-kicker">COURT TAKEN</div>
+  <h1 class="title" id="win-title" style="font-size:74px">VICTORY!</h1>
+  <div class="score-line" id="win-score"></div>
+  <div class="subtitle" id="win-sub">Draft one card into your deck:</div>
+  <div id="draft"></div>
+  <button class="bigbtn" id="win-btn" style="display:none">NEXT COURT →</button>
+</div></div>
+
+<div class="overlay" id="ov-loss"><div class="panel">
+  <div class="kicker">THE COURT KEEPS YOUR DECK</div>
+  <h1 class="title" style="font-size:84px">DEFEATED</h1>
+  <div class="score-line" id="loss-score"></div>
+  <div class="subtitle">The wheel turns without you… this time. Shuffle up and challenge the court again.</div>
+  <button class="bigbtn" id="retry-btn">↻ DUEL AGAIN</button>
+</div></div>
+
+<script>
+"use strict";
+/* ================= FOURFALL COURT — original suit-wheel card duel ================= */
+const SUITS = {
+  ember: { icon:"🔥", name:"EMBER", beats:"thorn", cls:"suit-ember" },
+  tide:  { icon:"💧", name:"TIDE",  beats:"ember", cls:"suit-tide" },
+  thorn: { icon:"🌿", name:"THORN", beats:"gale",  cls:"suit-thorn" },
+  gale:  { icon:"🌀", name:"GALE",  beats:"tide",  cls:"suit-gale" },
+};
+const counters = (a,b) => SUITS[a].beats === b;
+/* card pool: [name, suit, cost, kind, value, art, text, rare?] */
+const POOL = [
+  ["Cinder Jab","ember",1,"hit",5,"🔥","Deal 5."],
+  ["Pyre Lance","ember",2,"hit",9,"🗡","Deal 9."],
+  ["Sunfall Verdict","ember",3,"hit",15,"☀","Deal 15.",1],
+  ["Ember Aegis","ember",1,"shield",7,"🛡","Gain 7 shield."],
+  ["Kindle","ember",0,"draw",2,"✨","Draw 2 cards."],
+  ["Tide Lash","tide",1,"hit",5,"🌊","Deal 5."],
+  ["Riptide Hook","tide",2,"hit",8,"⚓","Deal 8, draw 1.",0,"draw1"],
+  ["Abyssal Edict","tide",3,"hit",14,"🐙","Deal 14, heal 3.",1,"heal3"],
+  ["Mist Veil","tide",1,"shield",8,"🌫","Gain 8 shield."],
+  ["Second Wind","tide",1,"heal",6,"💙","Heal 6."],
+  ["Thorn Dart","thorn",1,"hit",6,"🌿","Deal 6."],
+  ["Bramble Snare","thorn",2,"hit",7,"🪤","Deal 7, gain 5 shield.",0,"shield5"],
+  ["Worldroot Slam","thorn",3,"hit",16,"🌳","Deal 16.",1],
+  ["Bark Bulwark","thorn",2,"shield",12,"🪵","Gain 12 shield."],
+  ["Sap Draught","thorn",1,"heal",7,"🍯","Heal 7."],
+  ["Gale Cut","gale",1,"hit",5,"🌀","Deal 5."],
+  ["Cyclone Waltz","gale",2,"hit",9,"💃","Deal 9."],
+  ["Stormcrown Decree","gale",3,"hit",15,"👑","Deal 15, draw 1.",1,"draw1"],
+  ["Zephyr Step","gale",0,"energy",1,"🍃","Gain 1 energy."],
+  ["Skyward Guard","gale",1,"shield",7,"🪶","Gain 7 shield, draw 1.",0,"draw1"],
+];
+const RIVALS = [
+  { name:"Vex the Ember Fox",   title:"Court I · Keeper of Cinders", face:"🦊", crown:"", suit:"ember", hp:34, atk:[6,8,6,11] },
+  { name:"Marina of the Deep",  title:"Court II · Tidecaller",       face:"🧜‍♀️", crown:"🐚", suit:"tide", hp:44, atk:[7,9,12,8] },
+  { name:"Old Brambleback",     title:"Court III · The Thorn Wall",  face:"🦔", crown:"🌿", suit:"thorn", hp:56, atk:[8,8,13,10] },
+  { name:"Zephyra, Storm Dancer",title:"Court IV · Gale Sovereign",  face:"🦅", crown:"🌀", suit:"gale", hp:64, atk:[9,12,9,15] },
+  { name:"THE FOURFALL MONARCH",title:"Court V · Master of the Wheel",face:"🦁", crown:"👑", suit:"ember", hp:84, atk:[11,14,17,12] },
+];
+const RELICS = [
+  { icon:"🔮", name:"Wheelstone", text:"+1 combo damage per link" },
+  { icon:"🫀", name:"Court Heart", text:"Heal 6 after each court" },
+  { icon:"⚡", name:"Storm Battery", text:"+1 energy on turn 1" },
+  { icon:"🪙", name:"Gilded Fan", text:"+25% score" },
+  { icon:"🧿", name:"Counter Eye", text:"Counter hits +2 more" },
+];
+let seed = 1234567;
+const rnd = () => (seed = (seed * 1103515245 + 12345) & 0x7fffffff) / 0x7fffffff;
+const shuffle = a => { for (let i=a.length-1;i>0;i--){ const j=Math.floor(rnd()*(i+1)); [a[i],a[j]]=[a[j],a[i]]; } return a; };
+const $ = id => document.getElementById(id);
+const S = {};
+function newRun() {
+  Object.assign(S, { court:0, score:0, turn:1, php:34, pmax:34, pshield:0, energy:3, emax:3,
+    deck:[], hand:[], discard:[], played:[], chain:[], relics:[], over:false, intentIdx:0 });
+  const starter = [0,0,1,3,4, 5,5,8,9, 10,10,13,14, 15,15,18,19, 2];
+  S.deck = shuffle(starter.map(i => POOL[i]));
+  startCourt(0, true);
+}
+function startCourt(i, first=false) {
+  S.court = i; const r = RIVALS[i];
+  S.rival = { ...r, max:r.hp, shield:0 };
+  S.turn = 1; S.intentIdx = 0; S.over = false;
+  S.discard.push(...S.hand, ...S.played); S.hand = []; S.played = []; S.chain = [];
+  S.deck = shuffle(S.deck.concat(S.discard)); S.discard = [];
+  S.pshield = 0; S.energy = S.emax + (hasRelic(2) ? 1 : 0);
+  if (!first && hasRelic(1)) S.php = Math.min(S.pmax, S.php + 6);
+  draw(5);
+  log(`⚔ <b>${r.name}</b> takes the court!`, "gold");
+  render();
+}
+const hasRelic = i => S.relics.includes(i);
+const TAUNTS = ["“The wheel favors me, challenger.”","“Pretty cards. Shame about the duelist.”",
+  "“Counter me again and see what happens.”","“The court is watching. Don't blink.”",
+  "“Every suit bows to someone. Not you.”"];
+let AC = null;
+function blip(freq, dur=0.12, type="triangle", gain=0.05) {
+  try { AC = AC || new (window.AudioContext || window.webkitAudioContext)();
+    const o = AC.createOscillator(), g = AC.createGain();
+    o.type = type; o.frequency.value = freq; g.gain.value = gain;
+    o.connect(g).connect(AC.destination); o.start();
+    g.gain.exponentialRampToValueAtTime(0.0001, AC.currentTime + dur); o.stop(AC.currentTime + dur);
+  } catch (e) { /* sound is optional */ }
+}
+const sfx = { play:() => blip(660), hit:() => blip(180, .18, "sawtooth", .06),
+  counter:() => { blip(880); setTimeout(() => blip(1320), 90); },
+  hurt:() => blip(120, .25, "square", .05), win:() => [523,659,784,1046].forEach((f,i) => setTimeout(() => blip(f,.22), i*130)) };
+function draw(n) { for (let k=0;k<n;k++){ if (!S.deck.length){ S.deck = shuffle(S.discard); S.discard=[]; }
+  if (S.deck.length && S.hand.length < 7) S.hand.push(S.deck.pop()); } }
+function intent() {
+  const r = S.rival, a = r.atk[S.intentIdx % r.atk.length];
+  if (S.intentIdx % 4 === 3) return { kind:"charge", big:`🌀 CHARGING`, sub:`Next strike +6. Break their guard now!`, val:a };
+  if (S.intentIdx % 4 === 1) return { kind:"guard", big:`🛡 GUARD +8`, sub:`They shield instead of striking.`, val:8 };
+  const bonus = (S.intentIdx % 4 === 0 && S.intentIdx > 0) ? 6 : 0;
+  return { kind:"hit", big:`⚔ STRIKE ${a+bonus}`, sub:`${SUITS[r.suit].icon} ${SUITS[r.suit].name} damage incoming. Shield up or finish them!`, val:a+bonus };
+}
+function log(html, cls="") {
+  const el = $("log-lines"); const d = document.createElement("div");
+  if (cls) d.className = cls; d.innerHTML = html; el.prepend(d);
+  while (el.children.length > 7) el.lastChild.remove();
+}
+function floatText(txt, color, x, y) {
+  const d = document.createElement("div"); d.className = "float"; d.textContent = txt; d.style.color = color;
+  d.style.left = x + "px"; d.style.top = y + "px"; document.body.appendChild(d);
+  setTimeout(() => d.remove(), 1200);
+}
+function toast(txt) { const t = $("toast"); t.textContent = txt; t.style.display = "block";
+  setTimeout(() => t.style.display = "none", 1100); }
+function damageRival(n, label) {
+  const blocked = Math.min(S.rival.shield, n); S.rival.shield -= blocked;
+  const dealt = n - blocked; S.rival.hp -= dealt;
+  S.score += dealt * 10;
+  floatText(`-${dealt}${blocked?` (🛡${blocked})`:""}`, "#ff8fa3", innerWidth*0.52, 150);
+  sfx.hit(); const rv = $("rival"); rv.classList.remove("shaking"); void rv.offsetWidth; rv.classList.add("shaking");
+  log(`${label} → <b>${dealt}</b> damage${blocked?` (${blocked} blocked)`:""}.`, "hit");
+  if (S.rival.hp <= 0) winCourt();
+}
+function playCard(idx) {
+  if (S.over) return;
+  const c = S.hand[idx]; if (!c || c[2] > S.energy) return;
+  S.hand.splice(idx,1); S.energy -= c[2]; S.played.push(c);
+  const [name, suit, , kind, val, , , , extra] = c;
+  const prev = S.chain[S.chain.length-1];
+  const linked = prev && counters(suit, prev);
+  if (linked) S.chain.push(suit); else S.chain = [suit];
+  const links = S.chain.length - 1;
+  const comboBonus = links * (2 + (hasRelic(0) ? 1 : 0));
+  if (links >= 2) toast(`WHEEL CHAIN ×${S.chain.length}!`);
+  if (kind === "hit") {
+    let dmg = val + comboBonus;
+    if (counters(suit, S.rival.suit)) { dmg += 3 + (hasRelic(4) ? 2 : 0); toast("COUNTER! +3"); sfx.counter(); }
+    damageRival(dmg, `${SUITS[suit].icon} <b>${name}</b>${comboBonus?` (+${comboBonus} chain)`:""}`);
+  } else if (kind === "shield") { S.pshield += val; log(`🛡 <b>${name}</b>: +${val} shield.`, "good"); }
+  else if (kind === "heal") { S.php = Math.min(S.pmax, S.php + val); log(`💚 <b>${name}</b>: heal ${val}.`, "good"); }
+  else if (kind === "draw") { draw(val); log(`✨ <b>${name}</b>: draw ${val}.`, "good"); }
+  else if (kind === "energy") { S.energy += val; log(`🍃 <b>${name}</b>: +${val} energy.`, "good"); }
+  if (extra === "draw1") draw(1);
+  if (extra === "heal3") S.php = Math.min(S.pmax, S.php + 3);
+  if (extra === "shield5") S.pshield += 5;
+  render();
+}
+function endTurn() {
+  if (S.over) return;
+  const it = intent();
+  if (it.kind === "hit") {
+    const blocked = Math.min(S.pshield, it.val); S.pshield -= blocked;
+    const dealt = it.val - blocked; S.php -= dealt;
+    floatText(`-${dealt}`, "#ffd75e", innerWidth*0.4, innerHeight-260);
+    log(`⚔ ${S.rival.name} strikes for <b>${dealt}</b>${blocked?` (${blocked} blocked)`:""}.`, "hit");
+  } else if (it.kind === "guard") { S.rival.shield += 8; log(`🛡 ${S.rival.name} guards (+8 shield).`); }
+  else log(`🌀 ${S.rival.name} is <b>charging</b> a heavier strike…`, "gold");
+  S.intentIdx++;
+  if (S.php <= 0) { S.php = 0; render(); return loseRun(); }
+  S.discard.push(...S.hand, ...S.played); S.hand = []; S.played = []; S.chain = [];
+  S.pshield = 0; S.turn++; S.energy = S.emax; draw(5);
+  render();
+}
+function winCourt() {
+  S.over = true;
+  const courtBonus = 200 + S.court * 150, hpBonus = S.php * 5;
+  S.score += courtBonus + hpBonus;
+  if (hasRelic(3)) S.score = Math.round(S.score * 1.0) + Math.round((courtBonus+hpBonus) * 0.25);
+  log(`👑 <b>${S.rival.name}</b> falls! +${courtBonus+hpBonus} pts.`, "gold");
+  render();
+  const last = S.court === RIVALS.length - 1;
+  $("win-kicker").textContent = last ? "ALL FIVE COURTS TAKEN" : `COURT ${["I","II","III","IV","V"][S.court]} TAKEN`;
+  $("win-title").textContent = last ? "👑 FOURFALL CHAMPION!" : "VICTORY!";
+  $("win-score").innerHTML = `Court bonus +${courtBonus} · HP bonus +${hpBonus}<br>TOTAL SCORE <b>${S.score}</b>`;
+  const draftEl = $("draft"); draftEl.innerHTML = "";
+  if (last) {
+    $("win-sub").textContent = "The wheel is yours. Every suit bows to the new Monarch.";
+    $("win-btn").style.display = ""; $("win-btn").textContent = "↻ NEW RUN";
+    $("win-btn").onclick = () => { hideOverlays(); newRun(); };
+  } else {
+    const relic = RELICS[S.court];
+    $("win-sub").innerHTML = `Relic claimed: <b>${relic.icon} ${relic.name}</b> — ${relic.text}.<br>Draft one card into your deck:`;
+    if (!hasRelic(S.court)) S.relics.push(S.court);
+    const picks = shuffle([...POOL]).slice(0,3);
+    picks.forEach(c => { const b = cardEl(c, ""); b.onclick = () => {
+      S.deck.push(c); hideOverlays(); startCourt(S.court + 1); }; draftEl.appendChild(b); });
+    $("win-btn").style.display = "none";
+  }
+  $("ov-win").classList.add("show");
+}
+function loseRun() {
+  S.over = true;
+  $("loss-score").innerHTML = `Fell at Court ${["I","II","III","IV","V"][S.court]} — ${S.rival.name}<br>FINAL SCORE <b>${S.score}</b>`;
+  $("ov-loss").classList.add("show");
+}
+function hideOverlays() { document.querySelectorAll(".overlay").forEach(o => o.classList.remove("show")); }
+function cardEl(c, key) {
+  const [name, suit, cost, kind, val, art, text, rare] = c;
+  const b = document.createElement("button");
+  const isCounter = kind === "hit" && S.rival && counters(suit, S.rival.suit);
+  b.className = "card" + (rare ? " rare" : "") + (isCounter ? " counter" : "");
+  b.innerHTML = `<div class="cost">${cost}</div>${key?`<div class="key">${key}</div>`:""}
+    <div class="art art-${suit}">${art}</div>
+    ${isCounter?`<div class="counter-flag">COUNTER +3</div>`:""}
+    <div class="cname">${name}</div>
+    <div class="ctype ${SUITS[suit].cls}">${SUITS[suit].icon} ${SUITS[suit].name} · ${kind}</div>
+    <div class="ctext">${text}</div><div class="cval">${kind==="hit"?"⚔":kind==="shield"?"🛡":kind==="heal"?"💚":"✦"}${val}</div>`;
+  return b;
+}
+function render() {
+  const r = S.rival; if (!r) return;
+  $("score").textContent = S.score; $("deck-n").textContent = S.deck.length;
+  $("disc-n").textContent = S.discard.length; $("turn-n").textContent = S.turn;
+  $("courts").innerHTML = RIVALS.map((rv,i) =>
+    `<div class="court-pip ${i<S.court?"done":i===S.court?"now":""}">${rv.face}<span>${["I","II","III","IV","V"][i]}</span></div>`).join("");
+  $("relics").innerHTML = RELICS.map((re,i) =>
+    `<div class="relic ${hasRelic(i)?"":"empty"}" title="${re.name}: ${re.text}">${re.icon}</div>`).join("");
+  $("r-face").textContent = r.face; $("r-crown").textContent = r.crown;
+  $("r-suit").textContent = SUITS[r.suit].icon;
+  $("rival-name").textContent = r.name; $("rival-title").textContent = r.title;
+  $("r-hpfill").style.width = Math.max(0, r.hp / r.max * 100) + "%";
+  $("r-hptext").textContent = `❤ ${Math.max(0,r.hp)} / ${r.max}`;
+  const weakSuit = Object.keys(SUITS).find(s => counters(s, r.suit));
+  $("rival-tags").innerHTML =
+    `<span class="tag ${SUITS[r.suit].cls}">${SUITS[r.suit].icon} ${SUITS[r.suit].name} court</span>` +
+    `<span class="tag weak">weak to ${SUITS[weakSuit].icon} ${SUITS[weakSuit].name} (+3)</span>` +
+    (r.shield ? `<span class="tag">🛡 shield ${r.shield}</span>` : "");
+  const it = intent();
+  $("intent-big").textContent = it.big; $("intent-sub").textContent = it.sub;
+  $("rival-speech").textContent = TAUNTS[(S.court + S.turn) % TAUNTS.length];
+  $("p-hpfill").style.width = Math.max(0, S.php / S.pmax * 100) + "%";
+  $("p-hptext").textContent = `❤ ${S.php} / ${S.pmax}`;
+  $("p-shield").textContent = `🛡 shield ${S.pshield}`;
+  $("energy").innerHTML = Array.from({length: Math.max(S.emax, S.energy)}, (_,i) =>
+    `<div class="orb ${i < S.energy ? "" : "spent"}">⚡</div>`).join("") +
+    `<span style="font-weight:900;color:#ffcf87">${S.energy}/${S.emax} energy</span>`;
+  $("chain").innerHTML = S.chain.length
+    ? S.chain.map(s => `<span class="${SUITS[s].cls}">${SUITS[s].icon}</span>`).join(" ➜ ")
+    : "— play a card —";
+  $("chain-bonus").textContent = S.chain.length > 1
+    ? `chain ×${S.chain.length}: +${(S.chain.length-1)*(2+(hasRelic(0)?1:0))} damage on hits`
+    : "follow the wheel for +2 per link";
+  $("played").innerHTML = S.played.map(c =>
+    `<div class="mini" title="${c[0]}">${SUITS[c[1]].icon}<small style="font-size:13px">${c[4]}</small></div>`).join("");
+  const hand = $("hand"); hand.innerHTML = "";
+  S.hand.forEach((c,i) => { const b = cardEl(c, i+1); b.disabled = c[2] > S.energy || S.over;
+    b.onclick = () => playCard(i); hand.appendChild(b); });
+}
+/* ---------- boot + screenshot staging ---------- */
+$("rival-line").innerHTML = RIVALS.map(r =>
+  `<div class="rival-chip"><span class="f">${r.face}</span>${r.name.split(" ")[0]} ${SUITS[r.suit].icon}<br>❤ ${r.hp}</div>`).join("");
+$("start-btn").onclick = () => { hideOverlays(); newRun(); };
+$("retry-btn").onclick = () => { hideOverlays(); newRun(); };
+$("endturn").onclick = endTurn;
+addEventListener("keydown", e => {
+  if (e.key >= "1" && e.key <= "7") playCard(+e.key - 1);
+  if (e.key.toLowerCase() === "e") endTurn();
+});
+const shot = new URLSearchParams(location.search).get("shot");
+newRun();
+if (shot === "title") { $("ov-title").classList.add("show"); }
+else if (shot === "play") {
+  /* staged mid-duel: court III, chain live, intent telegraphed */
+  S.relics = [0,1]; startCourt(2);
+  S.rival.hp = 31; S.php = 24; S.pshield = 7; S.score = 1240; S.turn = 4; S.intentIdx = 2;
+  S.hand = [POOL[2], POOL[6], POOL[11], POOL[17], POOL[9], POOL[4]];
+  S.played = [POOL[0], POOL[10]]; S.chain = ["ember","thorn"]; S.energy = 2;
+  log("🔥 <b>Cinder Jab</b> → <b>5</b> damage.", "hit");
+  log("🌿 <b>Thorn Dart</b> chains the wheel! +2", "gold");
+  log("🛡 You raise <b>7 shield</b> before the strike.", "good");
+  render();
+}
+else if (shot === "win") {
+  S.relics = [0]; startCourt(1); S.score = 860; S.php = 26;
+  S.rival.hp = 0; winCourt();
+}
+else if (shot === "loss") {
+  S.relics = [0,1,2]; startCourt(3); S.score = 2130; S.php = 0; render(); loseRun();
+}
+else { $("ov-title").classList.add("show"); }
+</script>
+</body>
+</html>
